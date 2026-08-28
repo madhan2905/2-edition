@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PuzzioG — a little game for BT × TAC</title>
+<meta name="description" content="PuzzioG: a small, ridiculously polished word-guessing game from the PsioG BT/TAC team.">
+<link rel="icon" href="assets/psiog-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- decorative background blobs, purely visual -->
+<div class="bg-decor" aria-hidden="true">
+  <span class="blob blob-teal blob-a"></span>
+  <span class="blob blob-lime blob-b"></span>
+  <span class="dot dot-1"></span>
+  <span class="dot dot-2"></span>
+  <span class="dot dot-3"></span>
+  <span class="dot dot-4"></span>
+</div>
+
+<!-- ============ START SCREEN ============ -->
+<section id="screen-start" class="screen" aria-hidden="false">
+  <div class="start-card">
+    <img id="logo-start" class="brand-logo" src="assets/psiog-logo.png" alt="PsioG">
+    <h1 class="game-title">🧩 PuzzioG</h1>
+    <p class="tagline">Six guesses. One word. Good luck.</p>
+    <p class="subtag">A little game for BT × TAC.</p>
+    <button id="btn-play" class="btn btn-primary btn-large">Play</button>
+    <button id="btn-how-to-play" class="link-button">How to play</button>
+    <button id="btn-stats-open" class="link-button link-button-quiet">Stats</button>
+  </div>
+</section>
+
+<!-- ============ GAME SCREEN ============ -->
+<section id="screen-game" class="screen" aria-hidden="true">
+  <header class="game-header">
+    <div class="header-brand">
+      <img id="logo-header" class="brand-logo brand-logo-small" src="assets/psiog-logo.png" alt="PsioG" title="psst">
+      <span class="wordmark">🧩 PuzzioG</span>
+    </div>
+    <div class="header-actions">
+      <span id="streak-badge" class="streak-badge" hidden></span>
+      <button id="btn-stats-open-2" class="icon-button" aria-label="View stats" title="Stats">📊</button>
+      <button id="btn-how-to-play-2" class="icon-button" aria-label="How to play" title="How to play">?</button>
+    </div>
+  </header>
+
+  <main class="game-main">
+    <p class="prompt-label">Find the word</p>
+
+    <div class="progress-row" aria-hidden="true">
+      <span class="progress-text" id="progress-text">Guess 1 / 6</span>
+      <div class="progress-dots" id="progress-dots"></div>
+    </div>
+
+    <div id="grid" class="grid" role="group" aria-label="Guess grid"></div>
+
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+    <div id="keyboard" class="keyboard" role="group" aria-label="On-screen keyboard"></div>
+  </main>
+</section>
+
+<!-- ============ HOW TO PLAY MODAL ============ -->
+<div id="modal-howto" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <button class="modal-close" data-close-modal aria-label="Close">✕</button>
+    <h2 id="howto-title">How to play</h2>
+    <p>Guess the hidden word in 6 attempts.</p>
+    <ul class="howto-list">
+      <li><span class="howto-tile howto-correct">A</span> 🟩 Correct letter, correct position</li>
+      <li><span class="howto-tile howto-present">B</span> 🟨 Correct letter, wrong position — almost</li>
+      <li><span class="howto-tile howto-absent">C</span> ⬜ Not this time</li>
+    </ul>
+    <p>Type using your keyboard or the on-screen keys.</p>
+    <p class="howto-note">Words vary in length — the answer might be 5 letters, 6, or more. The grid adjusts to fit. Every word is quietly connected to something BT/TAC — you'll find out what after you solve it.</p>
+    <button class="btn btn-primary" data-close-modal>Got it</button>
+  </div>
+</div>
+
+<!-- ============ STATS MODAL ============ -->
+<div id="modal-stats" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <button class="modal-close" data-close-modal aria-label="Close">✕</button>
+    <h2 id="stats-title">📊 Stats</h2>
+    <div class="stats-grid">
+      <div class="stat"><span id="stat-played" class="stat-value">0</span><span class="stat-label">Games</span></div>
+      <div class="stat"><span id="stat-winrate" class="stat-value">0%</span><span class="stat-label">Win rate</span></div>
+      <div class="stat"><span id="stat-streak" class="stat-value">0</span><span class="stat-label">Streak</span></div>
+      <div class="stat"><span id="stat-best" class="stat-value">0</span><span class="stat-label">Best</span></div>
+    </div>
+    <p id="stat-avg-line" class="stats-footnote">Average guesses to win: —</p>
+    <p class="stats-footnote">Stored locally in this browser only.</p>
+  </div>
+</div>
+
+<!-- ============ RESULT PANEL ============ -->
+<div id="result-overlay" class="modal-overlay" aria-hidden="true">
+  <div class="result-panel" role="dialog" aria-modal="true" aria-labelledby="result-headline">
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+    <p id="result-headline" class="result-headline"></p>
+    <p id="result-caption" class="result-caption"></p>
+    <p id="result-word" class="result-word"></p>
+    <p id="result-subline" class="result-subline"></p>
+    <p id="result-quip" class="result-quip"></p>
+
+    <div id="connection-reveal" class="connection-reveal">
+      <div class="connection-burst" aria-hidden="true"></div>
+      <p class="connection-label">🔎 The connection</p>
+      <p id="connection-category" class="connection-category"></p>
+      <p id="connection-description" class="connection-description"></p>
+    </div>
+
+    <p id="result-streak-line" class="result-streak-line" hidden></p>
+
+    <div class="result-stats-strip">
+      <div class="rstat"><span id="rstat-played" class="rstat-value">0</span><span class="rstat-label">Games</span></div>
+      <div class="rstat"><span id="rstat-winrate" class="rstat-value">0%</span><span class="rstat-label">Win rate</span></div>
+      <div class="rstat"><span id="rstat-streak" class="rstat-value">0</span><span class="rstat-label">Streak</span></div>
+      <div class="rstat"><span id="rstat-best" class="rstat-value">0</span><span class="rstat-label">Best</span></div>
+    </div>
+
+    <button id="btn-play-again" class="btn btn-primary btn-large">Play again →</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
